@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automated Book Borrowing System</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #c9e8ff, #eaf6ff);
+    min-height: 100vh;
+    text-align: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 900px;
+    padding: 25px;
+    margin: auto;
+}
+
+#homePage {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.header {
+    color: #0755a5;
+    font-size: 34px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.welcome {
+    font-size: 22px;
+    font-weight: bold;
+    color: #003366;
+    margin-bottom: 35px;
+}
+
+.buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+}
+
+button {
+    border: none;
+    padding: 22px;
+    border-radius: 15px;
+    font-size: 17px;
+    color: white;
+    cursor: pointer;
+    min-width: 150px;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: translateY(-5px);
+    opacity: 0.9;
+}
+
+.borrow { background: #0755cc; }
+.tracking { background: #159447; }
+.return { background: #d93636; }
+
+.quote-box {
+    background: rgba(255,255,255,0.85);
+    padding: 25px;
+    border-radius: 15px;
+    max-width: 650px;
+    width: 100%;
+    margin: 0 auto;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.quote {
+    font-size: 19px;
+    font-style: italic;
+    color: #164b78;
+    line-height: 1.6;
+}
+
+.quote-author {
+    margin-top: 12px;
+    font-weight: bold;
+    color: #0755a5;
+}
+
+.page {
+    display: none;
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.page h2 {
+    color: #0755a5;
+}
+
+input {
+    width: 90%;
+    padding: 13px;
+    margin: 10px 0;
+    font-size: 16px;
+    border: 1px solid #aaa;
+    border-radius: 8px;
+}
+
+.confirm {
+    background: #159447;
+    width: 90%;
+    margin-top: 15px;
+}
+
+.scan {
+    background: #0755cc;
+    width: 90%;
+    margin-top: 10px;
+}
+
+.fingerprint {
+    background: #7542bd;
+    width: 90%;
+    margin-top: 10px;
+}
+
+.back {
+    background: #555;
+    width: 90%;
+    margin-top: 10px;
+}
+
+.book-info {
+    background: #e5f4ff;
+    padding: 15px;
+    margin-top: 15px;
+    border-radius: 10px;
+    text-align: left;
+}
+
+.message {
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+.scanner-box {
+    background: #edf5ff;
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 15px;
+}
+
+.scanner-icon {
+    font-size: 45px;
+    margin: 10px;
+}
+
+/* QR SCANNER INPUT */
+.qr-input {
+    width: 90%;
+    padding: 15px;
+    text-align: center;
+    font-size: 17px;
+    font-weight: bold;
+    background: #fff;
+    border: 2px dashed #0755cc;
+    border-radius: 10px;
+    cursor: default;
+}
+
+.qr-input::placeholder {
+    color: #0755cc;
+    opacity: 1;
+}
+
+@media(max-width: 600px) {
+    .header { font-size: 27px; }
+    .welcome { font-size: 19px; }
+    .buttons { gap: 12px; }
+    button { min-width: 120px; }
+    .page { padding: 15px; }
+    input { width: 100%; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- HOME PAGE -->
+<div id="homePage">
+
+    <div class="header">
+        📚 Automated Book Borrowing
+    </div>
+
+    <div class="welcome">
+        Welcome to CTU-Tuburan's Library!
+    </div>
+
+    <p class="message">Please select an option</p>
+
+    <div class="buttons">
+        <button class="borrow" onclick="openBorrow()">
+            📖<br><br>BORROW
+        </button>
+
+        <button class="tracking" onclick="openTracking()">
+            🔍<br><br>TRACKING
+        </button>
+
+        <button class="return" onclick="openReturn()">
+            ↻<br><br>RETURN
+        </button>
+    </div>
+
+    <div class="quote-box">
+        <div class="quote">
+            "A library is not just a place full of books,
+            but a place where dreams begin, knowledge grows,
+            and endless possibilities are discovered."
+        </div>
+
+        <div class="quote-author">
+            — CTU-Tuburan Library
+        </div>
+    </div>
+
+</div>
+
+<!-- BORROW PAGE -->
+<div id="borrowPage" class="page">
+
+    <h2>📚 Borrow a Book</h2>
+
+    <div class="scanner-box">
+
+        <div class="scanner-icon">📱</div>
+
+        <h3>Scan Book QR / Barcode</h3>
+
+        <p>Use the USB QR scanner to scan the book.</p>
+
+        <!-- SCANNER ONLY INPUT -->
+        <input
+            type="text"
+            id="bookQR"
+            class="qr-input"
+            placeholder="Waiting for QR / Barcode scan..."
+            autocomplete="off"
+            readonly
+            onkeydown="handleScanner(event)"
+        >
+
+        <p id="scannerStatus" class="message">
+            🔵 Waiting for scanner...
+        </p>
+
+        <button class="scan" onclick="searchBook()">
+            SEARCH SCANNED BOOK
+        </button>
+
+    </div>
+
+    <div id="bookDetails"></div>
+
+    <div class="scanner-box">
+
+        <div class="scanner-icon">👆</div>
+
+        <h3>Student Fingerprint Verification</h3>
+
+        <p>Place your finger on the USB fingerprint scanner.</p>
+
+        <button class="fingerprint" onclick="verifyFingerprint()">
+            VERIFY FINGERPRINT
+        </button>
+
+        <p id="fingerprintStatus" class="message">
+            Waiting for fingerprint verification...
+        </p>
+
+    </div>
+
+    <button class="confirm" onclick="confirmBorrow()">
+        CONFIRM BORROW
+    </button>
+
+    <button class="back" onclick="goHome()">
+        BACK TO HOME
+    </button>
+
+    <div id="borrowMessage" class="message"></div>
+
+</div>
+
+<!-- TRACKING PAGE -->
+<div id="trackingPage" class="page">
+
+    <h2>📘 Book Tracking</h2>
+
+    <p>Tracking page will be added next.</p>
+
+    <button class="back" onclick="goHome()">
+        BACK TO HOME
+    </button>
+
+</div>
+
+<!-- RETURN PAGE -->
+<div id="returnPage" class="page">
+
+    <h2>📕 Return a Book</h2>
+
+    <p>Return function will be added next.</p>
+
+    <button class="back" onclick="goHome()">
+        BACK TO HOME
+    </button>
+
+</div>
+
+</div>
+
+<script>
+
+// SAMPLE LIBRARY BOOKS
+const books = [
+    {
+        id: "1001",
+        title: "Introduction to Programming",
+        author: "John Smith",
+        category: "Computer Science",
+        available: true
+    },
+    {
+        id: "1002",
+        title: "English Grammar",
+        author: "Maria Santos",
+        category: "English",
+        available: true
+    },
+    {
+        id: "1003",
+        title: "Basic Mathematics",
+        author: "Robert Brown",
+        category: "Mathematics",
+        available: true
+    }
+];
+
+let selectedBook = null;
+let fingerprintVerified = false;
+
+// HIDE ALL PAGES
+function hidePages() {
+    document.getElementById("homePage").style.display = "none";
+    document.getElementById("borrowPage").style.display = "none";
+    document.getElementById("trackingPage").style.display = "none";
+    document.getElementById("returnPage").style.display = "none";
+}
+
+// OPEN BORROW
+function openBorrow() {
+    hidePages();
+    document.getElementById("borrowPage").style.display = "block";
+    resetBorrow();
+
+    // Focus is not required for readonly scanner input.
+}
+
+// OPEN TRACKING
+function openTracking() {
+    hidePages();
+    document.getElementById("trackingPage").style.display = "block";
+}
+
+// OPEN RETURN
+function openReturn() {
+    hidePages();
+    document.getElementById("returnPage").style.display = "block";
+}
+
+// BACK HOME
+function goHome() {
+    hidePages();
+    document.getElementById("homePage").style.display = "flex";
+}
+
+// RESET BORROW
+function resetBorrow() {
+    selectedBook = null;
+    fingerprintVerified = false;
+
+    document.getElementById("bookQR").value = "";
+    document.getElementById("bookDetails").innerHTML = "";
+
+    document.getElementById("scannerStatus").innerHTML =
+        "🔵 Waiting for scanner...";
+
+    document.getElementById("fingerprintStatus").innerHTML =
+        "Waiting for fingerprint verification...";
+
+    document.getElementById("borrowMessage").innerHTML = "";
+}
+
+// USB SCANNER KEY HANDLER
+function handleScanner(event) {
+
+    // Prevent keyboard input.
+    event.preventDefault();
+
+}
+
+// RECEIVE SCANNER DATA
+// IMPORTANT:
+// readonly prevents manual typing, but also prevents
+// normal USB keyboard-wedge scanners from entering data.
+// Use the scanner's supported HID integration or
+// configure a dedicated scanner input method.
+
+// SEARCH BOOK
+function searchBook() {
+
+    let qr = document.getElementById("bookQR").value.trim();
+    let details = document.getElementById("bookDetails");
+
+    if (!qr) {
+        details.innerHTML =
+            "<p>Please scan the book QR code first.</p>";
+        return;
+    }
+
+    fingerprintVerified = false;
+
+    document.getElementById("fingerprintStatus").innerHTML =
+        "Waiting for fingerprint verification...";
+
+    document.getElementById("borrowMessage").innerHTML = "";
+
+    selectedBook = books.find(book => book.id === qr);
+
+    if (selectedBook) {
+
+        details.innerHTML = `
+        <div class="book-info">
+            <h3>Book Information</h3>
+            <p><b>Book ID:</b> ${selectedBook.id}</p>
+            <p><b>Title:</b> ${selectedBook.title}</p>
+            <p><b>Author:</b> ${selectedBook.author}</p>
+            <p><b>Category:</b> ${selectedBook.category}</p>
+            <p><b>Status:</b>
+            ${selectedBook.available ? "Available" : "Borrowed"}
+            </p>
+        </div>
+        `;
+
+    } else {
+
+        details.innerHTML =
+            "<p>Book not found. Please scan a registered book.</p>";
+
+        selectedBook = null;
+    }
+}
+
+// FINGERPRINT VERIFICATION
+function verifyFingerprint() {
+
+    if (!selectedBook) {
+        document.getElementById("fingerprintStatus").innerHTML =
+            "Please scan a book first.";
+        return;
+    }
+
+    document.getElementById("fingerprintStatus").innerHTML =
+        "Fingerprint scanner integration is required. No fingerprint has been verified.";
+}
+
+// CONFIRM BORROW
+function confirmBorrow() {
+
+    let message = document.getElementById("borrowMessage");
+
+    if (!selectedBook) {
+        message.innerHTML = "Please scan a book first.";
+        return;
+    }
+
+    if (!selectedBook.available) {
+        message.innerHTML = "This book is already borrowed.";
+        return;
+    }
+
+    if (!fingerprintVerified) {
+        message.innerHTML =
+            "Please complete fingerprint verification first.";
+        return;
+    }
+
+    selectedBook.available = false;
+
+    message.innerHTML =
+        "Borrow successful! Book: " + selectedBook.title;
+
+    document.getElementById("bookDetails").innerHTML = "";
+
+    document.getElementById("fingerprintStatus").innerHTML =
+        "Fingerprint verified successfully.";
+}
+
+</script>
+
+</body>
+</html>
